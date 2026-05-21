@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI SQL Generator</title>
+  <link rel="stylesheet" href="css/main.css" />
+
+  <!-- 1. jQuery FIRST -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+
+  <!-- 2. DataTables CSS + JS (after jQuery) -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+  <!-- 3. D3.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+
+  <!-- 4. Monaco LAST (its loader.js can interfere with other scripts) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.44.0/min/vs/loader.min.js"></script>
+</head>
+<body>
+  <div id="app">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="logo">
+        <span class="logo-icon">⚡</span>
+        <span class="logo-text">AI<strong>SQL</strong></span>
+      </div>
+      <div class="topbar-center">
+        <div class="db-status" id="dbStatus">
+          <span class="status-dot"></span>
+          <span id="dbStatusText">Connecting...</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-icon" id="btnRefreshSchema" title="Refresh Schema">↺</button>
+        <span class="ws-indicator" id="wsIndicator" title="WebSocket">WS</span>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="workspace">
+
+      <!-- Left Panel: Schema -->
+      <aside class="panel panel-left" id="panelLeft">
+        <div class="panel-header">
+          <span>Schema Explorer</span>
+          <button class="panel-toggle" id="toggleLeft">◀</button>
+        </div>
+        <div class="schema-graph-container" id="schemaGraph"></div>
+        <div class="table-list" id="tableList"></div>
+      </aside>
+
+      <!-- Center Panel: Query Builder -->
+      <section class="panel panel-center">
+        <div class="nl-input-area">
+          <label class="section-label">Natural Language</label>
+          <textarea
+            id="nlInput"
+            class="nl-textarea"
+            placeholder="e.g. Show all users who registered this month..."
+            rows="3"
+          ></textarea>
+          <div class="nl-actions">
+            <button class="btn btn-primary" id="btnGenerate">
+              <span>Generate SQL</span>
+              <span class="btn-shortcut">⌘↵</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-area">
+          <div class="section-label-row">
+            <label class="section-label">SQL Editor</label>
+            <div class="risk-badge" id="riskBadge" style="display:none"></div>
+          </div>
+          <div id="monacoEditor" class="monaco-container"></div>
+
+          <div class="explanation-box" id="explanationBox" style="display:none">
+            <span class="explanation-icon">💡</span>
+            <span id="explanationText"></span>
+          </div>
+
+          <div class="editor-actions">
+            <button class="btn btn-ghost" id="btnReject" style="display:none">✕ Reject</button>
+            <button class="btn btn-ghost" id="btnSave" style="display:none">🔖 Save</button>
+            <button class="btn btn-success" id="btnApprove" style="display:none">
+              ✓ Approve & Execute
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Results & Logs -->
+      <aside class="panel panel-right">
+        <div class="tabs">
+          <button class="tab active" data-tab="results">Results</button>
+          <button class="tab" data-tab="logs">Logs</button>
+          <button class="tab" data-tab="history">History</button>
+        </div>
+
+        <div class="tab-content" id="tabResults">
+          <div class="results-meta" id="resultsMeta" style="display:none"></div>
+          <div id="resultsTable"></div>
+        </div>
+
+        <div class="tab-content hidden" id="tabLogs">
+          <div class="log-stream" id="logStream"></div>
+        </div>
+
+        <div class="tab-content hidden" id="tabHistory">
+          <div id="historyList"></div>
+        </div>
+      </aside>
+
+    </main>
+
+    <!-- Confirm Modal -->
+    <div class="modal-overlay" id="confirmModal" style="display:none">
+      <div class="modal">
+        <div class="modal-icon danger">⚠️</div>
+        <h3>High-Risk Operation</h3>
+        <p id="modalMessage">This query may cause irreversible changes.</p>
+        <pre id="modalSql" class="modal-sql"></pre>
+        <div class="modal-actions">
+          <button class="btn btn-ghost" id="btnModalCancel">Cancel</button>
+          <button class="btn btn-danger" id="btnModalConfirm">Execute Anyway</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display:none">
+      <div class="loading-spinner"></div>
+      <span id="loadingText">Generating SQL...</span>
+    </div>
+
+  </div>
+
+  <!-- App Scripts -->
+  <script src="js/websocket.js"></script>
+  <script src="js/schema_graph.js"></script>
+  <script src="js/sql_editor.js"></script>
+  <script src="js/results.js"></script>
+  <script src="js/history.js"></script>
+  <script src="js/export.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
