@@ -1,9 +1,13 @@
 from sqlalchemy import text
-from database import engine
+from database import get_engine
+import current_db
 from typing import Dict, List, Any
-
 def get_full_schema() -> Dict[str, Any]:
     schema_data = {"databases": {}}
+
+    engine = get_engine(
+    current_db.CURRENT_DATABASE
+)
 
     with engine.connect() as conn:
         # Get current database
@@ -74,6 +78,10 @@ def get_schema_as_text() -> str:
     return "\n".join(lines)
 
 def get_table_preview(table_name: str, limit: int = 50):
+    engine = get_engine(
+    current_db.CURRENT_DATABASE
+)
+
     with engine.connect() as conn:
         result = conn.execute(
             text(f"SELECT * FROM `{table_name}` LIMIT :limit"),

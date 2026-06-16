@@ -1,8 +1,14 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from routers import sql, schema, history, ws
-from database import engine, Base
+from routers import (
+    sql,
+    schema,
+    history,
+    ws,
+    database_manager
+)
+from database import Base, get_engine
 import logging
 
 logging.basicConfig(level=logging.INFO)
@@ -23,13 +29,23 @@ app.add_middleware(
 )
 
 # Create internal tables (query history, saved queries)
-Base.metadata.create_all(bind=engine)
+Base.metadata.create_all(bind=get_engine())
 
 # Routers
 app.include_router(sql.router, prefix="/api/sql", tags=["SQL"])
 app.include_router(schema.router, prefix="/api/schema", tags=["Schema"])
 app.include_router(history.router, prefix="/api/history", tags=["History"])
 app.include_router(ws.router, prefix="/ws", tags=["WebSocket"])
+app.include_router(
+    database_manager.router,
+    prefix="/api/database",
+    tags=["Database"]
+)
+app.include_router(
+    database_manager.router,
+    prefix="/database",
+    tags=["Database"]
+)
 
 # Serve frontend
 app.mount("/", StaticFiles(directory="../frontend", html=True), name="frontend")

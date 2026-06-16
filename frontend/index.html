@@ -26,14 +26,37 @@
     <header class="topbar">
       <div class="logo">
         <span class="logo-icon">⚡</span>
-        <span class="logo-text">AI<strong>SQL</strong></span>
+        <span class="logo-text">ASK<strong>QUERY</strong></span>
       </div>
       <div class="topbar-center">
-        <div class="db-status" id="dbStatus">
-          <span class="status-dot"></span>
-          <span id="dbStatusText">Connecting...</span>
-        </div>
-      </div>
+
+  <div class="database-controls">
+    <div class="db-status" id="dbStatus">
+      <span class="status-dot"></span>
+      <span id="dbStatusText" style="display: none;">Connected</span>
+    </div>
+
+    <select id="databaseSelect" class="db-select">
+      <option value="" selected disabled>
+        Select Database
+      </option>
+    </select>
+
+    <input
+      type="text"
+      id="newDatabaseName"
+      placeholder="New Database"
+      class="db-input"
+    />
+
+    <button class="btn btn-primary" id="btnCreateDatabase">
+      Create
+    </button>
+
+  </div>
+
+
+</div>
       <div class="topbar-right">
         <button class="btn-icon" id="btnRefreshSchema" title="Refresh Schema">↺</button>
         <span class="ws-indicator" id="wsIndicator" title="WebSocket">WS</span>
@@ -140,12 +163,15 @@
   </div>
 
   <!-- App Scripts -->
-  <script src="js/websocket.js"></script>
-  <script src="js/schema_graph.js"></script>
-  <script src="js/sql_editor.js"></script>
-  <script src="js/results.js"></script>
-  <script src="js/history.js"></script>
-  <script src="js/export.js"></script>
-  <script src="js/app.js"></script>
+ <script src="js/websocket.js" defer></script>
+ <script src="js/schema_graph.js" defer></script>
+ <script src="js/sql_editor.js" defer></script>
+ <script src="js/results.js" defer></script>
+ <script src="js/history.js" defer></script>
+ <script src="js/export.js" defer></script>
+ <script src="./js/app.js" defer></script>
+
+<div id="toast-container"></div>
+
 </body>
 </html>
